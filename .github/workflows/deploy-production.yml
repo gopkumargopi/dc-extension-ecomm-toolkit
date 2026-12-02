@@ -1,0 +1,41 @@
+name: Deploy to Vercel Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy selected branch
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://dc-extension-ecomm-toolkit-b2x.vercel.app
+    env:
+      VERCEL_ORG_ID: team_X3aE1pbajquwKjL78XGZ5SAM
+      VERCEL_PROJECT_ID: prj_XtR7hR0ZPJ6HY6ZbZyPa59RJUGqh
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: Pull Production project settings
+        run: npx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build for Vercel
+        run: npx vercel@latest build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy to Production
+        run: npx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"

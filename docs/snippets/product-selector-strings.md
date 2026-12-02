@@ -7,7 +7,7 @@ Keyword Search or Single-select Category, and store Product IDs as array of stri
 ```json
 {
     "title": "Product Selector (strings)",
-    "description": "Keyword Search or Single-select Category, and store Product IDs as array of string",
+    "description": "Keyword Search or Single-select Category, and store Product Keys as array of string",
     "type": "array",
     "items": {
         "type": "string"
@@ -18,7 +18,8 @@ Keyword Search or Single-select Category, and store Product IDs as array of stri
             "label": "Search By Category",
             "view": "product",
             "data": "product",
-            "type": "strings"
+            "type": "strings",
+            "identifier": "product-key"
         }
     }
 }
@@ -29,14 +30,13 @@ Keyword Search or Single-select Category, and store Product IDs as array of stri
 ```json
 {
     "productArrayStrings": [
-        "25591072M", 
-        "25517823M", 
-        "25050730M", 
-        "25594776M", 
-        "25501952M"
+        "pump-30ml",
+        "serum-50ml"
     ]
 }
 ```
+
+Set `identifier` to `variant-key` to store the selected Commercetools Variant Keys instead.
 
 ## Sample UI
 

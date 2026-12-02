@@ -1,7 +1,7 @@
 {
     "productSingleString": {
         "title": "Product Selector (string)",
-        "description": "Keyword Search or Single-select Category, and store Product ID as string",
+        "description": "Keyword Search or Single-select Category, and store Product Key as string",
         "type": "string",
         "ui:extension": {
             "name": "ecomm-toolkit",
@@ -9,13 +9,14 @@
                 "label": "Search By Category",
                 "view": "product",
                 "data": "product",
-                "type": "string"
+                "type": "string",
+                "identifier": "product-key"
             }
         }
     },
     "productSingleEnforcedString": {
         "title": "Product Selector (enforced string)",
-        "description": "Keyword Search or Single-select Category, and store Product ID as enforced string",
+        "description": "Keyword Search or Single-select Category, and store Product Key as enforced string",
         "type": "string",
         "pattern": "pdp/content/.*",
         "ui:extension": {
@@ -24,13 +25,14 @@
                 "label": "Search By Category",
                 "view": "product",
                 "data": "product",
-                "type": "string"
+                "type": "string",
+                "identifier": "product-key"
             }
         }
     },
     "productArrayStrings": {
         "title": "Product Selector (strings)",
-        "description": "Keyword Search or Single-select Category, and store Product IDs as array of string",
+        "description": "Keyword Search or Single-select Category, and store Product Keys as array of string",
         "type": "array",
         "items": {
             "type": "string"
@@ -41,7 +43,8 @@
                 "label": "Search By Category",
                 "view": "product",
                 "data": "product",
-                "type": "strings"
+                "type": "strings",
+                "identifier": "product-key"
             }
         }
     },

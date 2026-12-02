@@ -15,6 +15,7 @@ import {
     Skeleton
 } from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
+import EditIcon from '@mui/icons-material/Edit'
 import styled from '@emotion/styled'
 
 const StyledItem = styled(Box)`
@@ -85,6 +86,7 @@ interface ProductTileProps {
     product: any
     size: number
     dataType: string
+    identifier?: string
     selectProduct?: Function
     removeProduct?: Function
     updateCard?: Function
@@ -93,6 +95,7 @@ interface ProductTileProps {
 const ProductTile = ({
     product,
     size,
+    identifier,
     selectProduct = undefined,
     removeProduct = undefined,
     updateCard = undefined
@@ -146,18 +149,15 @@ const ProductTile = ({
                     >
                         <DeleteIcon fontSize='inherit' />
                     </IconButton>
-                    {/* TODO - revisit selecting product variants*/}
-                    {/* {dataType === 'object' || dataType === 'objects' ? 
+                    {product.variants.length > 1 && (
                         <IconButton
                             onClick={edit}
-                            aria-label="delete"
-                            size="small"
+                            aria-label='select variant'
+                            size='small'
                         >
                             <EditIcon fontSize='inherit' />
                         </IconButton>
-                        : 
-                        <></>
-                    } */}
+                    )}
                 </div>
             )
         }
@@ -203,7 +203,8 @@ const ProductTile = ({
                                     />
                                 </ListItemAvatar>
                                 <ListItemText
-                                    primary={variant.sku}
+                                    primary={variant.key || variant.sku}
+                                    secondary={variant.key && variant.sku ? variant.sku : undefined}
                                 ></ListItemText>
                             </ListItemButton>
                         )
@@ -243,7 +244,11 @@ const ProductTile = ({
                             fontStyle={'italic'}
                             fontSize={'11px'}
                         >
-                            ({product.id})
+                            ({identifier === 'product-key'
+                                ? product.key
+                                : identifier === 'variant-key'
+                                    ? variant.key
+                                    : product.id})
                         </Typography>
                     </div>
                 </ImageListItem>

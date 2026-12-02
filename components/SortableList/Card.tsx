@@ -18,6 +18,7 @@ export interface CardProps {
     product: any
     size: number
     dataType: string
+    identifier?: string
     moveCard: (dragIndex: number, hoverIndex: number) => void
     removeProduct: (product: any) => void
     updateCard: (product: any) => void
@@ -35,6 +36,7 @@ export const Card: FC<CardProps> = ({
     index,
     size,
     dataType,
+    identifier,
     moveCard,
     removeProduct,
     updateCard
@@ -127,6 +129,7 @@ export const Card: FC<CardProps> = ({
                 updateCard={updateCard}
                 size={size}
                 dataType={dataType}
+                identifier={identifier}
             />
         </div>
     )

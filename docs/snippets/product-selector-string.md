@@ -7,7 +7,7 @@ Keyword Search or Single-select Category, and store Product ID as string:
 ```json
 {
     "title": "Product Selector (string)",
-    "description": "Keyword Search or Single-select Category, and store Product ID as string",
+    "description": "Keyword Search or Single-select Category, and store Product Key as string",
     "type": "string",
     "ui:extension": {
         "name": "ecomm-toolkit",
@@ -15,7 +15,8 @@ Keyword Search or Single-select Category, and store Product ID as string:
             "label": "Search By Category",
             "view": "product",
             "data": "product",
-            "type": "string"
+            "type": "string",
+            "identifier": "product-key"
         }
     }
 }
@@ -25,9 +26,11 @@ Keyword Search or Single-select Category, and store Product ID as string:
 
 ```json
 {
-    "productSingleString": "25050736M"
+    "productSingleString": "pump-30ml"
 }
 ```
+
+Set `identifier` to `variant-key` to store the selected Commercetools Variant Key instead.
 
 ## Sample UI
 

@@ -25,6 +25,7 @@ import { isEqual } from 'lodash'
 
 import { PageCache, Product } from '@amplience/dc-integration-middleware'
 import { Utils } from '../../lib/util'
+import { InstanceParams } from '../../lib/models/extensionParams'
 
 interface TabPanelProps {
     children?: React.ReactNode
@@ -103,6 +104,17 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
         setAlertMessage(Utils.errorToString(error));
         setShowAlert(true);
     }
+
+    const getProductIdentifier = useCallback((product: any) => {
+        const identifier = (ampSDK as InstanceParams).identifier
+        if (identifier === 'product-key') {
+            return product.key
+        }
+        if (identifier === 'variant-key') {
+            return product.selectedVariant?.key
+        }
+        return product.id
+    }, [ampSDK])
 
     const handlePageChange = (event, value) => {
         setLoadingResults(true)
@@ -211,8 +223,13 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
             // TODO: [NOVADEV-980] Update UX to validate if user wants to add variants of a master
             const match = selectedProducts.find(
                 (p) => {
-                    // if there is a sku
-                    if(  p.selectedVariant.sku ){
+                    if (ampSDK.identifier === 'variant-key') {
+                        return p.selectedVariant.key === product.variants[0].key
+                    }
+                    if (ampSDK.identifier === 'product-key') {
+                        return p.key === product.key
+                    }
+                    if (p.selectedVariant.sku) {
                         return p.selectedVariant.sku === product.variants[0].sku
                     } else {
                         // The is no sku so use the ID to match
@@ -268,30 +285,42 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
                 let result
                 switch (ampSDK?.type) {
                     case 'string':
-                        const formStr = selectedProducts.map((prod) => prod.id)
+                        const formStr = selectedProducts.map(getProductIdentifier)
                         result = formStr[0]
                         break
                     case 'strings':
-                        const formStrs = selectedProducts.map((prod) => prod.id)
+                        const formStrs = selectedProducts.map(getProductIdentifier)
                         result = formStrs
                         break
                     case 'object':
                         const formVal = {
-                            id: selectedProducts[0].id,
-                            variant: selectedProducts[0].selectedVariant?.sku
+                            id: getProductIdentifier(selectedProducts[0]),
+                            variant: selectedProducts[0].selectedVariant?.key ||
+                                selectedProducts[0].selectedVariant?.sku
                         }
                         result = formVal
                         break
                     case 'objects':
                         const formVals = selectedProducts.map((prod) => ({
-                            id: prod.id,
-                            variant: prod.selectedVariant?.sku
+                            id: getProductIdentifier(prod),
+                            variant: prod.selectedVariant?.key ||
+                                prod.selectedVariant?.sku
                         }))
                         result = formVals
                         break
 
                     default:
                         break
+                }
+
+                const identifiers = Array.isArray(result)
+                    ? result.map(value => typeof value === 'object' ? value?.id : value)
+                    : [typeof result === 'object' ? result?.id : result]
+                if (identifiers.some(identifier => !identifier)) {
+                    showError(new Error(
+                        `The selected product or variant does not have a ${ampSDK.identifier} value.`
+                    ))
+                    return
                 }
 
                 if (!isEqual(lastValue, result)) {
@@ -303,7 +332,7 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
                 setLastValue(undefined)
             }
         },
-        [ampSDK, loading, lastValue]
+        [ampSDK, getProductIdentifier, loading, lastValue]
     )
 
     useEffect(() => {
@@ -377,9 +406,19 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
             setLoading(true)
             getProducts(Ids).then((res) => {
                 setLoading(false)
-                let prod = res.map((item: any, index: number) => {
+                const prod = res.map((item: any, index: number) => {
+                    const storedIdentifiers = Array.isArray(storedValue)
+                        ? storedValue.map((value: any) => value?.id || value)
+                        : [storedValue?.id || storedValue]
+                    const storedIdentifier = storedIdentifiers[index]
+                    const storedVariant = storedValue?.variant ||
+                        storedValue?.[index]?.variant
                     const selVar = item.variants.find(
-                        (v: any) => v.id === storedValue.variant
+                        (variant: any) =>
+                            variant.key === storedIdentifier ||
+                            variant.key === storedVariant ||
+                            variant.sku === storedVariant ||
+                            variant.id === storedVariant
                     )
                     return {
                         ...item,
@@ -429,6 +468,7 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
                     <SortableList
                         selectedProducts={selectedProducts}
                         dataType={ampSDK?.type}
+                        identifier={ampSDK.identifier}
                         updateSelected={updateSelected}
                         removeProduct={removeProduct}
                     />
@@ -549,6 +589,7 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
                                                 product.id
                                             }
                                             dataType={ampSDK?.type}
+                                            identifier={ampSDK.identifier}
                                             size={140}
                                             product={product}
                                             selectProduct={selectProduct}

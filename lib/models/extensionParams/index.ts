@@ -10,6 +10,7 @@ export type InstanceParams = {
     view: string
     data: string
     type: string
+    identifier?: 'id' | 'product-key' | 'variant-key'
 }
 
 export interface FieldModel {

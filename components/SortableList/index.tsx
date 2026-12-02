@@ -10,7 +10,7 @@ export interface Item {
     product: any
 }
 
-const SortableList = ({ selectedProducts, updateSelected, removeProduct, dataType }) => {
+const SortableList = ({ selectedProducts, updateSelected, removeProduct, dataType, identifier }) => {
 
     const [cards, setCards] = useState(selectedProducts)
 
@@ -58,6 +58,7 @@ const SortableList = ({ selectedProducts, updateSelected, removeProduct, dataTyp
                                     index={index}
                                     id={product.id}
                                     product={product}
+                                    identifier={identifier}
                                     moveCard={moveCard}
                                     removeProduct={removeProduct}
                                     updateCard={updateCard}

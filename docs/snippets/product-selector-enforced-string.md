@@ -2,12 +2,12 @@
 
 ## Snippet
 
-Keyword Search or Single-select Category, and store Product ID as enforced string:
+Keyword Search or Single-select Category, and store Product Key as enforced string:
 
 ```json
 {
     "title": "Product Selector (enforced string)",
-    "description": "Keyword Search or Single-select Category, and store Product ID as enforced string",
+    "description": "Keyword Search or Single-select Category, and store Product Key as enforced string",
     "type": "string",
     "pattern": "pdp/content/.*",
     "ui:extension": {
@@ -16,7 +16,8 @@ Keyword Search or Single-select Category, and store Product ID as enforced strin
             "label": "Search By Category",
             "view": "product",
             "data": "product",
-            "type": "string"
+            "type": "string",
+            "identifier": "product-key"
         }
     }
 }
@@ -26,9 +27,11 @@ Keyword Search or Single-select Category, and store Product ID as enforced strin
 
 ```json
 {
-    "productSingleEnforcedString": "pdp/content/25050736M"
+    "productSingleEnforcedString": "pdp/content/pump-30ml"
 }
 ```
+
+Set `identifier` to `variant-key` to store the selected Commercetools Variant Key instead.
 
 ## Sample UI
 

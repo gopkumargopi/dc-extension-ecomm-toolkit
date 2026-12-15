@@ -1,5 +1,5 @@
-import { CommerceAPI } from "@amplience/dc-integration-middleware";
-import { InstanceParams } from "../extensionParams";
+import type { CommerceAPI, Product } from "@amplience/dc-integration-middleware";
+import type { IdentifierConfig, InstanceParams } from "../extensionParams";
 
 export interface TreeItemData {
     id: string;
@@ -17,8 +17,23 @@ export interface DataTreeViewProps {
     treeItems: TreeItemData[];
 }
 
+export type IdentifiedVariant = Product['variants'][number] & {
+    key?: string
+}
+
+export type IdentifiedProduct = Omit<Product, 'variants'> & {
+    key?: string
+    variants: IdentifiedVariant[]
+}
+
+export type SelectedProduct = IdentifiedProduct & {
+    deleteKey: number
+    selectedVariant: IdentifiedProduct['variants'][number]
+}
+
 export interface AmpSDKProps {
-    ampSDK: InstanceParams & {
+    ampSDK: Omit<InstanceParams, 'identifier'> & {
+        identifier: IdentifierConfig
         getTitle: () => string
         getDescription: () => string 
         getValue: () => any

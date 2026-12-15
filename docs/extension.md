@@ -48,4 +48,44 @@ Your `json` in the Installation Parameters will depend on the ecommerce platform
 -   [Scayle](./commerce/scayle.md)
 -   [Rest (JSON Sample Data)](./commerce/rest.md)
 
+## Product Identifier Configuration
+
+Product string selectors continue to store the Product ID by default. A field
+can opt into another normalized commerce attribute with the instance parameter
+below:
+
+```json
+"identifierValue": "product",
+"productIdentifier": "key",
+"variantIdentifier": "key"
+```
+
+For backward compatibility, the toolkit also accepts the equivalent nested
+object:
+
+```json
+"identifier": {
+    "value": "product",
+    "product": "key",
+    "variant": "key"
+}
+```
+
+When any identifier parameter is supplied, all three values must be supplied
+together. Do not mix flat fields with the nested object. Unsupported, unknown,
+or incorrectly typed fields produce a configuration error instead of falling
+back to Product IDs.
+
+Supported settings:
+
+- `value`: `product` or `variant`. String and string-array fields use this to
+  choose which entity owns the stored value.
+- `product`: `id` or `key`.
+- `variant`: `id`, `key`, or `sku`.
+
+Object selectors always store the configured Product identifier in `id` and the
+configured Variant identifier in `variant`. The values must be exposed by the
+selected commerce integration. Omitting `identifier` preserves the existing
+behavior: Product `id` for string fields and Variant `sku` for object fields.
+
 For details of functionality support for commerce vendors and CORS / Server implementations, please refer to [CORS support table](https://github.com/amplience/dc-integration-middleware#cors-support-table) & [Server support Table](https://github.com/amplience/dc-integration-middleware#server-support-table)

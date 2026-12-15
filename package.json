@@ -2,8 +2,12 @@
     "name": "@amplience/dc-extension-ecomm-toolkit",
     "version": "2.5.0",
     "private": true,
+    "engines": {
+        "node": "22.x"
+    },
     "scripts": {
         "dev": "next dev",
+        "test": "NODE_NO_WARNINGS=1 node --experimental-strip-types --test lib/productIdentifier.test.mjs",
         "build": "next build",
         "export": "next build && next export",
         "start": "next start",

@@ -2,6 +2,7 @@ import { Identifiable, flattenCategories } from "@amplience/dc-integration-middl
 import { ContentFieldExtension, init } from 'dc-extensions-sdk';
 import { initCommerceApi } from "../pages/api";
 import { ExtParameters, FieldModel } from "./models/extensionParams";
+import { resolveIdentifierConfig } from './productIdentifier';
 import _ from 'lodash'
 
 export type ValueType = Identifiable | Identifiable[] | string | string[] | null
@@ -39,7 +40,19 @@ const amplienceSDK = async () => {
     let description: string = sdk.field.schema?.description
     // end
 
-    let { instance, installation } = sdk.params as ExtParameters
+    let { instance: rawInstance, installation } = sdk.params as ExtParameters
+    const flatIdentifier = {
+        identifierValue: rawInstance.identifierValue,
+        productIdentifier: rawInstance.productIdentifier,
+        variantIdentifier: rawInstance.variantIdentifier
+    }
+    const instance = {
+        ...rawInstance,
+        identifier: resolveIdentifierConfig(
+            rawInstance.identifier,
+            flatIdentifier
+        )
+    }
     let commerceApi = await initCommerceApi(installation)
 
     if (instance.data === 'category') {

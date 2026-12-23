@@ -36,6 +36,12 @@ import {
     getVariantIdentifier,
     resolveIdentifierConfig
 } from '../../lib/productIdentifier'
+import {
+    assertScalarVariantSelection,
+    assertUniqueScalarVariants,
+    getStoredProductIdentifiers,
+    hydrateStoredProducts
+} from '../../lib/productSelection'
 
 interface TabPanelProps {
     children?: React.ReactNode
@@ -96,6 +102,7 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
     const [pageCache, setPageCache] = useState<PageCache<Product> | undefined>()
     const [results, setResults] = useState<IdentifiedProduct[]>([])
     const [lastValue, setLastValue] = useState()
+    const skipInitialSave = useRef(false)
     const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([])
     const keywordInput = useRef(null)
     const container = useRef(null)
@@ -133,6 +140,7 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
         })
         .catch((e) => {
             setLoadingResults(false)
+            showError(e)
         })
     }
 
@@ -159,6 +167,7 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
         })
         .catch((e) => {
             setLoadingResults(false)
+            showError(e)
         })
     }
 
@@ -211,6 +220,13 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
     }
 
     const selectProduct = (product: IdentifiedProduct) => {
+        try {
+            assertScalarVariantSelection(ampSDK.identifier, ampSDK.type)
+        } catch (error) {
+            showError(error)
+            return
+        }
+
         if (
             (ampSDK?.type === 'objects' || ampSDK?.type === 'strings') &&
             ampSDK.maxItems &&
@@ -276,9 +292,13 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
     }, [container])
 
     const updateSelected = useCallback(
-        (selectedProducts) => {
+        async (selectedProducts) => {
             if (loading) {
                 return;
+            }
+            if (skipInitialSave.current) {
+                skipInitialSave.current = false
+                return
             }
 
             if (selectedProducts.length) {
@@ -302,10 +322,7 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
                                     selectedProducts[0],
                                     ampSDK.identifier
                                 ),
-                                variant: getVariantIdentifier(
-                                    selectedProducts[0],
-                                    ampSDK.identifier
-                                )
+                                variant: getVariantIdentifier(selectedProducts[0])
                             }
                             break
                         case 'objects':
@@ -314,18 +331,37 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
                                     product,
                                     ampSDK.identifier
                                 ),
-                                variant: getVariantIdentifier(
-                                    product,
-                                    ampSDK.identifier
-                                )
+                                variant: getVariantIdentifier(product)
                             }))
                             break
                         default:
                             break
                     }
 
+                    if (
+                        ampSDK.identifier.value === 'variant' &&
+                        (ampSDK.type === 'string' || ampSDK.type === 'strings')
+                    ) {
+                        assertScalarVariantSelection(
+                            ampSDK.identifier,
+                            ampSDK.type
+                        )
+                        const values = ampSDK.type === 'string'
+                            ? [result as string]
+                            : result as string[]
+                        const products = await ampSDK.commerceApi.getProducts({
+                            productIds: values.join(','),
+                            identifier: ampSDK.identifier
+                        })
+                        assertUniqueScalarVariants(
+                            products,
+                            values,
+                            ampSDK.identifier
+                        )
+                    }
+
                     if (!isEqual(lastValue, result)) {
-                        ampSDK.setValue(result)
+                        await ampSDK.setValue(result)
                         setLastValue(result)
                     }
                 } catch (error) {
@@ -378,88 +414,53 @@ const ProductSelector: React.FC<AmpSDKProps> = ({ ampSDK }) => {
             if (identifiers === '') {
                 return []
             }
-            try { 
-                const request = {
-                    productIds: identifiers,
-                    identifier: ampSDK.identifier
-                }
-                const products = await ampSDK.commerceApi.getProducts(request)
-                return products.filter((product: IdentifiedProduct | null) =>
-                    product !== null
-                ) as IdentifiedProduct[]
-            } catch(e) {
-                showError(e)
-                return []
+            const request = {
+                productIds: identifiers,
+                identifier: ampSDK.identifier
             }
+            return await ampSDK.commerceApi.getProducts(request) as IdentifiedProduct[]
         }
         if (storedValue != undefined) {
+            if (
+                storedValue === '' ||
+                (Array.isArray(storedValue) && storedValue.length === 0)
+            ) {
+                setLoading(false)
+                return
+            }
+
             let identifiers = ''
-            switch (ampSDK?.type) {
-                case 'string':
-                    identifiers = ampSDK.isEnforced()
-                        ? storedValue.split('/').pop()
-                        : storedValue
-                    break
-                case 'strings':
-                    identifiers = storedValue.join(',')
-                    break
-                case 'object':
-                    identifiers = storedValue.id
-                    break
-                case 'objects':
-                    identifiers = storedValue
-                        .map((product: { id: string }) => product.id)
-                        .join(',')
-                    break
-                default:
-                    break
+            try {
+                identifiers = getStoredProductIdentifiers(
+                    storedValue,
+                    ampSDK.type,
+                    ampSDK.isEnforced()
+                ).join(',')
+            } catch (error) {
+                setLoading(false)
+                showError(error)
+                return
             }
             setLoading(true)
             getProducts(identifiers).then((products) => {
-                setLoading(false)
-                const identifier = resolveIdentifierConfig(ampSDK.identifier)
-                const usesCustomIdentifier =
-                    identifier.value !== 'product' ||
-                    identifier.product !== 'id' ||
-                    identifier.variant !== 'sku'
-                if (
-                    usesCustomIdentifier &&
-                    products.length < identifiers.split(',').filter(Boolean).length
-                ) {
-                    showError(new Error(
-                        'One or more saved products could not be found using the configured identifier.'
-                    ))
-                }
-                const selected = products.map((product, index) => {
-                    const storedIdentifiers = Array.isArray(storedValue)
-                        ? storedValue.map((value: any) => value?.id || value)
-                        : [
-                            typeof storedValue === 'string' &&
-                            ampSDK.isEnforced()
-                                ? storedValue.split('/').pop()
-                                : storedValue?.id || storedValue
-                        ]
-                    const storedIdentifier = storedIdentifiers[index]
-                    const storedVariant = storedValue?.variant ||
-                        storedValue?.[index]?.variant
-                    const selectedVariant = product.variants.find(
-                        variant =>
-                            variant[identifier.variant] === storedVariant ||
-                            (identifier.value === 'variant' &&
-                                variant[identifier.variant] === storedIdentifier) ||
-                            variant.id === storedVariant ||
-                            variant.key === storedVariant ||
-                            variant.sku === storedVariant
+                try {
+                    const selected = hydrateStoredProducts(
+                        products,
+                        storedValue,
+                        ampSDK.type,
+                        resolveIdentifierConfig(ampSDK.identifier),
+                        ampSDK.isEnforced()
                     )
-                    return {
-                        ...product,
-                        deleteKey: index,
-                        selectedVariant:
-                            selectedVariant || product.variants[0]
-                    }
-                })
-
-                setSelectedProducts(selected)
+                    skipInitialSave.current = true
+                    setSelectedProducts(selected)
+                } catch (error) {
+                    showError(error)
+                } finally {
+                    setLoading(false)
+                }
+            }).catch(error => {
+                setLoading(false)
+                showError(error)
             })
         } else {
             setLoading(false)

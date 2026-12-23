@@ -170,10 +170,5 @@ export const getProductIdentifier = (
 )
 
 export const getVariantIdentifier = (
-    product: SelectedProduct,
-    identifier?: IdentifierConfigInput
-) => readIdentifier(
-    product.selectedVariant,
-    resolveIdentifierConfig(identifier).variant,
-    'product variant'
-)
+    product: SelectedProduct
+) => readIdentifier(product.selectedVariant, 'id', 'product variant')

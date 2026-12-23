@@ -7,7 +7,7 @@
     },
     "scripts": {
         "dev": "next dev",
-        "test": "NODE_NO_WARNINGS=1 node --experimental-strip-types --test lib/productIdentifier.test.mjs",
+        "test": "NODE_NO_WARNINGS=1 node --experimental-strip-types --test lib/productIdentifier.test.mjs lib/commerceApiAdapter.test.mjs lib/productSelection.test.mjs",
         "build": "next build",
         "export": "next build && next export",
         "start": "next start",

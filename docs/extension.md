@@ -84,8 +84,16 @@ Supported settings:
 - `variant`: `id`, `key`, or `sku`.
 
 Object selectors always store the configured Product identifier in `id` and the
-configured Variant identifier in `variant`. The values must be exposed by the
-selected commerce integration. Omitting `identifier` preserves the existing
-behavior: Product `id` for string fields and Variant `sku` for object fields.
+selected Variant ID in `variant`. This Product + Variant ID pair is required
+for exact object reload because a bare Variant ID is not globally unique. The
+values must be exposed by the selected commerce integration. Omitting
+`identifier` preserves the existing default Product `id` for string fields and
+SKU-oriented Variant selection for scalar fields.
+
+Scalar Variant selections use a key or SKU and are verified for uniqueness.
+`identifierValue: "variant"` with `variantIdentifier: "id"` cannot be saved as
+a string or string array. Existing saved scalar Variant IDs still follow the
+middleware's exact uniqueness resolver and produce an actionable reselection
+error when zero or multiple Products match.
 
 For details of functionality support for commerce vendors and CORS / Server implementations, please refer to [CORS support table](https://github.com/amplience/dc-integration-middleware#cors-support-table) & [Server support Table](https://github.com/amplience/dc-integration-middleware#server-support-table)

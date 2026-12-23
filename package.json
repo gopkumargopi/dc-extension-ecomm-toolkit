@@ -21,7 +21,7 @@
         "prepare-major-release": "run-s build version:major"
     },
     "dependencies": {
-        "@amplience/dc-integration-middleware": "github:gopkumargopi/dc-integration-middleware#1883a9c5d8140910983d910e4c0b00257a55192a",
+        "@amplience/dc-integration-middleware": "github:gopkumargopi/dc-integration-middleware#gopkumar-gopi-accent-graphql-product-search-migration",
         "@emotion/react": "^11.9.0",
         "@emotion/styled": "^11.8.1",
         "@mui/icons-material": "^5.6.0",
